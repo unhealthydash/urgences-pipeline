@@ -1,0 +1,21 @@
+# 1. CRITICAL SECURITY: Never push database passwords to GitHub!
+# TODO 1: Write the exact filename holding your Neon DATABASE_URL and DB_PASSWORD
+# TODO_WRITE_SECRETS_FILE_HERE
+.env
+
+# 2. Local Python virtual environment (hundreds of MB of installed libraries)
+# TODO 2: Write the virtual environment folder name (ending with a slash /)
+# TODO_WRITE_VENV_FOLDER_HERE
+.venv/
+# 3. Synthetic FHIR raw data & Python cache
+output/
+__pycache__/
+*.pyc
+
+# 4. dbt temporary build artifacts & logs
+target/
+dbt_packages/
+logs/
+
+.user.yml
+.vscode/

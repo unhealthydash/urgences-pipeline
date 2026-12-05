@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_patients
+    description: "Cleaned patient dimension table from FHIR R4 and HL7 v2"
+    columns:
+      - name: patient_id
+        description: "Primary key for patients"
+        tests:
+          - not_null
+          # TODO 1: Add the dbt test keyword that blocks duplicate patient IDs
+          - unique # TODO_WRITE_TEST_NAME_HERE
+
+  - name: fct_daily_hospital_vs_regional_load
+    description: "Daily hospital admissions rolled up by department and joined with Odissé macro ER rates"
+    columns:
+      - name: visit_date
+        tests:
+          - not_null
+      - name: department_code
+        tests:
+          - not_null
+      - name: hospital_patient_visits
+        tests:
+          # TODO 2: Add the dbt test keyword that guarantees visit counts are never empty (NULL)
+          - not_null # TODO_WRITE_TEST_NAME_HERE
