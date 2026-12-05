@@ -1,0 +1,40 @@
+name: Daily Urgences Data Pipeline
+
+on:
+  # 1. Automated morning alarm: runs every day at 06:00 UTC (cron: minute hour day month weekday)
+  schedule:
+    - cron: '0 6 * * *'
+  # 2. Manual button: lets us trigger the pipeline right now on GitHub without waiting until 6 AM!
+  workflow_dispatch:
+
+jobs:
+  run-elt-and-dbt:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Python & dbt dependencies
+        run: |
+          pip install requests pandas sqlalchemy psycopg2-binary python-dotenv dbt-postgres
+
+      - name: Step 1 - Extract fresh Odissé API data into Neon
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python extract_api.py
+
+      - name: Step 2 - Run dbt models and automated data quality tests
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+        run: |
+          dbt build --profiles-dir .
